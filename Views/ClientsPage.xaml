@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="ecommerce.Views.ClientsPage"
+    xmlns:models="clr-namespace:ecommerce.Models"
+    xmlns:viewmodel="clr-namespace:ecommerce.ViewModels"
+    x:DataType="viewmodel:ClientsVm"
+    Title="Clientes">
+
+    <ContentPage.Resources>
+        <Style x:Key="Subtle" TargetType="Label">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Opacity" Value="0.75"/>
+        </Style>
+        <Style x:Key="Chip" TargetType="Border">
+            <Setter Property="StrokeShape" Value="RoundRectangle 10"/>
+            <Setter Property="Padding" Value="6,2"/>
+            <Setter Property="BackgroundColor" Value="{StaticResource Slate900}"/>
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*" Padding="0,8,0,0">
+        <Label Grid.Row="0"
+               Text="Lista de Clientes"
+               FontSize="28"
+               FontAttributes="Bold"
+               Margin="16,0,16,8"/>
+
+        <!-- Pull-to-refresh + lista -->
+        <RefreshView Grid.Row="1"
+                     RefreshColor="{StaticResource Sky400}"
+                     IsRefreshing="{Binding IsRefreshing}"
+                     Command="{Binding RefreshCommand}">
+            <CollectionView
+                x:Name="DtgClients"
+                ItemsSource="{Binding Clients}" 
+                ItemsUpdatingScrollMode="KeepItemsInView"
+                SelectionMode="None"
+                ItemSizingStrategy="MeasureFirstItem" 
+                Margin="8,0,8,8">
+                <CollectionView.EmptyView>
+                    <Grid Padding="24">
+                        <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center">
+                            <Label Text="Sin clientes" FontAttributes="Bold" FontSize="20"/>
+                            <Label Text="Toca 'Nuevo' para crear el primero." />
+                        </VerticalStackLayout>
+                    </Grid>
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <!-- Usa RecycleElement por defecto -->
+                    <DataTemplate x:DataType="models:ClsClientsBe ">
+                            <Border StrokeShape="RoundRectangle 16"
+                                    BackgroundColor="{StaticResource Slate900}"
+                                    Padding="12"
+                                    Margin="5,5">
+                                <Grid ColumnDefinitions="Auto,*"
+                                      ColumnSpacing="16"
+                                      RowDefinitions="Auto,Auto,Auto">
+                                    <!-- Avatar: si no tienes imagen real, muestra iniciales -->
+                                    <Border Grid.Column="0"
+                                            WidthRequest="48" HeightRequest="48"
+                                            StrokeShape="RoundRectangle 24"
+                                            BackgroundColor="{StaticResource Slate900}"
+                                            VerticalOptions="Start">
+                                        <Grid>
+                                            <Image Source="{Binding Avatar}" 
+                                                   Aspect="AspectFill" 
+                                                   IsVisible="{Binding Avatar}"/>
+                                        </Grid>
+                                    </Border>
+
+                                    <VerticalStackLayout Grid.Column="1" 
+                                                         Spacing="6">
+                                        <!-- Fila 0: Nombre completo + ID -->
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <Label FontAttributes="Bold" 
+                                                   FontSize="16"
+                                                   LineBreakMode="TailTruncation" 
+                                                   MaxLines="1">
+                                                <Label.Text>
+                                                    <MultiBinding StringFormat="{}{0} {1}">
+                                                        <Binding Path="Name"/>
+                                                        <Binding Path="LastName"/>
+                                                    </MultiBinding>
+                                                </Label.Text>
+                                            </Label>
+
+                                            <Border Grid.Column="1" 
+                                                    Style="{StaticResource Chip}">
+                                                <Label Text="{Binding ClientId, StringFormat='ID. {0}'}" 
+                                                       Style="{StaticResource Subtle}"/>
+                                            </Border>
+                                        </Grid>
+
+                                        <!-- Fila 1: Email + Teléfono -->
+                                        <Grid ColumnDefinitions="*,Auto" 
+                                              ColumnSpacing="12">
+                                            <HorizontalStackLayout Spacing="6" 
+                                                                   Grid.Column="0">
+                                                <Image Source="Icons/mail.svg" 
+                                                       WidthRequest="14" 
+                                                       HeightRequest="14" 
+                                                       Margin="0,0,2,0"/>
+                                                <Label Text="{Binding Mail}" 
+                                                       LineBreakMode="TailTruncation" 
+                                                       MaxLines="1"/>
+                                            </HorizontalStackLayout>
+                                            <HorizontalStackLayout Spacing="6" 
+                                                                   Grid.Column="1">
+                                                <Image Source="Icons/phone.svg" 
+                                                       WidthRequest="14" 
+                                                       HeightRequest="14" 
+                                                       Margin="0,0,2,0"/>
+                                                <Label Text="{Binding PhoneNumber}" 
+                                                       LineBreakMode="TailTruncation" 
+                                                       MaxLines="1"/>
+                                            </HorizontalStackLayout>
+                                        </Grid>
+
+                                        <!-- Fila 2: Dirección -->
+                                        <HorizontalStackLayout Spacing="6">
+                                            <Image Source="Icons/location.svg" 
+                                                   WidthRequest="14" 
+                                                   HeightRequest="14" 
+                                                   Margin="0,0,2,0"/>
+                                            <Label Text="{Binding Address}" 
+                                                   LineBreakMode="TailTruncation" 
+                                                   MaxLines="1"/>
+                                        </HorizontalStackLayout>
+
+                                        <!-- Fila 3: Fecha -->
+                                        <HorizontalStackLayout Spacing="6">
+                                            <Image Source="Icons/calendar.svg" 
+                                                   WidthRequest="14" 
+                                                   HeightRequest="14" 
+                                                   Margin="0,0,2,0"/>
+                                            <Label Text="{Binding Date, StringFormat='{}{0:dd MMM yyyy}'}" 
+                                                   Style="{StaticResource Subtle}"/>
+                                        </HorizontalStackLayout>
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

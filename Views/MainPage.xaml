@@ -1,0 +1,134 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ecommerce.Views.MainPage"
+             xmlns:models="clr-namespace:ecommerce.Models"
+             xmlns:viewmodels="clr-namespace:ecommerce.ViewModels"
+             x:DataType="viewmodels:ProductVm"
+             Title="Productos">
+    <ContentPage.Resources>
+        <Style x:Key="Meta" TargetType="Label">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Opacity" Value="0.75"/>
+        </Style>
+        <Style x:Key="Chip" TargetType="Border">
+            <Setter Property="StrokeShape" Value="RoundRectangle 10"/>
+            <Setter Property="Padding" Value="6,2"/>
+            <Setter Property="BackgroundColor" Value="{StaticResource Slate900}"/>
+        </Style>
+    </ContentPage.Resources>
+    
+    <Grid RowDefinitions="Auto,*" 
+          Padding="12,8,12,0">
+        <SearchBar Grid.Row="0"
+                   x:Name="Search"
+                   Text="{Binding SearchText}"
+                   Placeholder="Busca producto..."
+                   TextChanged="OnSearchTextChanged" />
+        
+        <RefreshView Grid.Row="1"
+                     IsRefreshing="{Binding IsRefreshing}"
+                     Command="{Binding RefreshCommand}"
+                     RefreshColor="{StaticResource Primary}">
+            <CollectionView x:Name="DtgProducts"
+                            ItemsSource="{Binding Products}"
+                            ItemsUpdatingScrollMode="KeepItemsInView"
+                            SelectionMode="None"
+                            ItemSizingStrategy="MeasureFirstItem"
+                            Margin="8,0,8,8">
+                <CollectionView.EmptyView>
+                    <Grid Padding="24">
+                        <VerticalStackLayout HorizontalOptions="Center" 
+                                             VerticalOptions="Center" Spacing="6">
+                            <Label Text="Sin productos" 
+                                   FontAttributes="Bold" 
+                                   FontSize="20" />
+                            <Label Text="Toca 'Nuevo' para crear el primero." />
+                        </VerticalStackLayout>
+                    </Grid>
+                </CollectionView.EmptyView>
+                
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:ClsProductsBe">
+                        <Border StrokeShape="RoundRectangle 16"
+                                Stroke="{StaticResource Slate800}"
+                                BackgroundColor="{StaticResource Slate900}"
+                                Padding="10"
+                                Margin="6">
+                            <Grid RowDefinitions="220,Auto,Auto,Auto,Auto"
+                                  ColumnDefinitions="*"
+                                  RowSpacing="8">
+                                <Image Grid.Row="0"
+                                       Aspect="AspectFit"
+                                       Height="220"
+                                       HorizontalOptions="Fill"
+                                       VerticalOptions="Center">
+                                    <Image.Source>
+                                        <UriImageSource Uri="{Binding Thumbnail}"
+                                                        CachingEnabled="True"
+                                                        CacheValidity="7.00:00:00"/>
+                                    </Image.Source>
+                                </Image>
+                                
+                                <Grid Grid.Row="1" 
+                                      ColumnDefinitions="*,Auto" 
+                                      ColumnSpacing="8">
+                                    <Label Text="{Binding Name}"
+                                           FontAttributes="Bold"
+                                           FontSize="18"
+                                           LineBreakMode="TailTruncation"
+                                           MaxLines="1" />
+                                    
+                                    <Border Grid.Column="1"
+                                            Style="{StaticResource Chip}">
+                                        <Label Text="{Binding ProductId, StringFormat='ID. {0}'}"
+                                               Style="{StaticResource Meta}"/>
+                                    </Border>
+                                </Grid>
+                                
+                                <Label Grid.Row="2"
+                                       Text="{Binding Description}"
+                                       LineBreakMode="WordWrap"
+                                       MaxLines="3"
+                                       Style="{StaticResource Meta}" />
+                                
+                                <Grid Grid.Row="3" 
+                                      ColumnDefinitions="Auto,*,Auto" 
+                                      ColumnSpacing="8">
+                                    <Label Grid.Column="0" 
+                                           Text="Precio:" 
+                                           Style="{StaticResource Meta}" 
+                                           VerticalOptions="Center" />
+                                    <Label Grid.Column="1" 
+                                           Text="{Binding Price, StringFormat='${0:0.00}'}" 
+                                           FontAttributes="Bold" 
+                                           FontSize="18"/>
+                                    <Border Grid.Column="2" 
+                                            Style="{StaticResource Chip}">
+                                        <HorizontalStackLayout Spacing="6">
+                                            <Label Text="Stock" 
+                                                   Style="{StaticResource Meta}" 
+                                                   VerticalOptions="Center" />
+                                            <Label Text="{Binding Stock}"/>
+                                        </HorizontalStackLayout>
+                                    </Border>
+                                </Grid>
+                                
+                                <Grid Grid.Row="4" 
+                                      ColumnDefinitions="*,Auto" 
+                                      ColumnSpacing="8">
+                                    <Label Grid.Column="0" 
+                                           Text="{Binding Cost, StringFormat='Costo: ${0:0.00}'}" 
+                                           Style="{StaticResource Meta}" />
+                                    <Label Grid.Column="1" 
+                                           Text="{Binding Date, StringFormat='{}{0:dd MMM yyyy, HH:mm}'}" 
+                                           Style="{StaticResource Meta}" HorizontalTextAlignment="End" />
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>
